@@ -16,7 +16,20 @@ vim.g.loaded_ruby_provider = 0
 
 -- Force OSC52 clipboard over SSH.
 if vim.env.SSH_TTY then
-  vim.g.clipboard = 'osc52'
+  if vim.env.TERM_PROGRAM == 'rex' then
+    -- Rex can't answer OSC 52 reads; paste with the terminal (cmd-v) instead.
+    local osc52 = require('vim.ui.clipboard.osc52')
+    local function paste()
+      return {}
+    end
+    vim.g.clipboard = {
+      name = 'OSC 52 (copy only)',
+      copy = { ['+'] = osc52.copy('+'), ['*'] = osc52.copy('*') },
+      paste = { ['+'] = paste, ['*'] = paste },
+    }
+  else
+    vim.g.clipboard = 'osc52'
+  end
 end
 
 vim.o.breakindent = true
