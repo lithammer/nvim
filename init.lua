@@ -75,7 +75,7 @@ vim.cmd [[
 ]]
 
 vim.pack.add({
-  'https://forge.barrettruth.com/barrettruth/diffs.nvim',
+  'https://github.com/barrettruth/diffs.nvim',
   'https://github.com/nvim-mini/mini.nvim',
   'https://github.com/folke/trouble.nvim',
   'https://github.com/j-hui/fidget.nvim',
