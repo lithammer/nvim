@@ -1,41 +1,47 @@
 -- https://rust-analyzer.github.io/
 
-local fs = vim.fs
-
 --- Resolve the path to a Rust library.
 ---
----@param bufnr number
+---@param name string
 ---@return string?
-local function library_root_dir(bufnr)
-  local name = vim.api.nvim_buf_get_name(bufnr)
+local function library_root_dir(name)
+  local cargo_home = vim.env.CARGO_HOME or vim.fs.normalize('~/.cargo')
+  local registry = vim.fs.joinpath(cargo_home, 'registry', 'src')
+  local git_registry = vim.fs.joinpath(cargo_home, 'git', 'checkouts')
 
-  local cargo_home = vim.env.CARGO_HOME or fs.normalize('~/.cargo')
-  local registry = fs.joinpath(cargo_home, 'registry', 'src')
-  local git_registry = fs.joinpath(cargo_home, 'git', 'checkouts')
-
-  local rustup_home = vim.env.RUSTUP_HOME or fs.normalize('~/.rustup')
-  local toolchains = fs.joinpath(rustup_home, 'toolchains')
+  local rustup_home = vim.env.RUSTUP_HOME or vim.fs.normalize('~/.rustup')
+  local toolchains = vim.fs.joinpath(rustup_home, 'toolchains')
 
   for _, path in ipairs({ toolchains, registry, git_registry }) do
-    local is_library = vim.startswith(name, path)
-    if is_library then
-      local clients = vim.lsp.get_clients({ name = 'rust-analyzer' })
-      if #clients > 0 then
-        -- Return the root_dir of the last client.
-        return clients[#clients].root_dir
+    if vim.fs.relpath(path, name) then
+      local newest
+      for _, client in ipairs(vim.lsp.get_clients({ name = 'rust_analyzer' })) do
+        if client.root_dir and (not newest or client.id > newest.id) then
+          newest = client
+        end
       end
+      return newest and newest.root_dir
     end
   end
 
   return nil
 end
 
---- Resolve workspace root folder for Rust projects.
+--- Resolve the workspace root folder for a Rust project, asynchronously.
+---
+--- Falls back to the manifest's directory if Cargo fails.
 ---
 ---@param manifest_path string Path to a Cargo.toml file in the workspace.
-local function cargo_locate_project(manifest_path)
-  local obj = vim
-    .system({
+---@param on_root fun(root: string)
+local function cargo_locate_project(manifest_path, on_root)
+  local function fallback(err)
+    vim.notify('`cargo locate-project` failed: ' .. tostring(err), vim.log.levels.WARN)
+    on_root(vim.fs.dirname(manifest_path))
+  end
+
+  local ok, err = pcall(
+    vim.system,
+    {
       'cargo',
       'locate-project',
       '--workspace',
@@ -44,29 +50,20 @@ local function cargo_locate_project(manifest_path)
       '--frozen',
       '--manifest-path',
       manifest_path,
-    }, { text = true })
-    :wait()
-  if obj.code > 0 then
-    vim.notify(
-      'Unexpected exit code from `cargo locate-project`: ' .. (obj.stderr or ''),
-      vim.log.levels.WARN
-    )
-    return fs.dirname(manifest_path)
+    },
+    { text = true },
+    vim.schedule_wrap(function(obj)
+      if obj.code ~= 0 or obj.signal ~= 0 then
+        return fallback(
+          ('exit code %d, signal %d: %s'):format(obj.code, obj.signal, obj.stderr or '')
+        )
+      end
+      on_root(vim.fs.dirname(vim.trim(obj.stdout)))
+    end)
+  )
+  if not ok then
+    fallback(err)
   end
-  return fs.dirname(obj.stdout)
-end
-
----@param bufnr number
----@return string?
-local function project_root_dir(bufnr)
-  local match = vim.fs.root(bufnr, 'Cargo.toml')
-  if not match then
-    return nil
-  end
-
-  local manifest_path = fs.joinpath(match, 'Cargo.toml')
-  local project_root = cargo_locate_project(manifest_path)
-  return project_root
 end
 
 ---@type vim.lsp.Config
@@ -74,7 +71,18 @@ return {
   cmd = { 'rust-analyzer' },
   filetypes = { 'rust' },
   root_dir = function(bufnr, on_dir)
-    on_dir(library_root_dir(bufnr) or project_root_dir(bufnr))
+    local name = vim.api.nvim_buf_get_name(bufnr)
+    local library = library_root_dir(name)
+    if library then
+      return on_dir(library)
+    end
+
+    local match = vim.fs.root(bufnr, 'Cargo.toml')
+    if not match or vim.fn.executable('cargo') == 0 then
+      return on_dir(match)
+    end
+
+    cargo_locate_project(vim.fs.joinpath(match, 'Cargo.toml'), on_dir)
   end,
   settings = {
     ['rust-analyzer'] = {
