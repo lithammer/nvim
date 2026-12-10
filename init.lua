@@ -89,11 +89,6 @@ vim.pack.add({
   'https://github.com/tpope/vim-sleuth',
 })
 
-vim.pack.add({
-  'https://github.com/folke/sidekick.nvim',
-  'https://github.com/github/copilot.vim',
-})
-
 -- Colorschemes.
 vim.pack.add({
   'https://github.com/rktjmp/lush.nvim', -- Used by zenbones.
