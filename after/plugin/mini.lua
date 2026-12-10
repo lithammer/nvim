@@ -17,6 +17,9 @@ require('mini.ai').setup({
     -- :help lsp-defaults
     around_next = '', -- an
     inside_next = '', -- in
+    -- These shadow the builtin line text objects. :help v_al
+    around_last = '', -- al
+    inside_last = '', -- il
   },
 })
 
@@ -98,10 +101,11 @@ require('mini.diff').setup({
     apply = '',
     reset = '',
     textobject = '',
-    goto_first = '[C',
+    -- [C and ]C navigate multicursors. :help ]C
+    goto_first = '',
     goto_prev = '[c',
     goto_next = ']c',
-    goto_last = ']C',
+    goto_last = '',
   },
 })
 
