@@ -98,7 +98,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
     local bufnr = args.buf --[[@as number]]
     local client = assert(vim.lsp.get_client_by_id(args.data.client_id))
 
-    vim.bo[bufnr].tagfunc = [[v:lua.require'lspextras.tagfunc']]
+    vim.bo[bufnr].tagfunc = require('lspextras.tagfunc')
 
     setup_mappings(bufnr, client)
 
@@ -157,16 +157,16 @@ vim.api.nvim_create_autocmd('LspAttach', {
     vim.lsp.on_type_formatting.enable(true, { client_id = client.id })
 
     if client:supports_method('textDocument/rangeFormatting') then
-      -- vim.bo[bufnr].formatexpr = 'v:lua.vim.lsp.formatexpr()'
-      vim.bo[bufnr].formatexpr = [[v:lua.require'conform'.formatexpr()]]
+      -- vim.bo[bufnr].formatexpr = vim.lsp.formatexpr
+      vim.bo[bufnr].formatexpr = require('conform').formatexpr
     end
 
     if client:supports_method('textDocument/foldingRange') then
       local winid = vim.fn.bufwinid(bufnr)
       if vim.api.nvim_win_is_valid(winid) then
         vim.wo[winid].foldmethod = 'expr'
-        vim.wo[winid].foldexpr = 'v:lua.vim.lsp.foldexpr()'
-        vim.wo[winid].foldtext = 'v:lua.vim.lsp.foldtext()'
+        vim.wo[winid].foldexpr = vim.lsp.foldexpr
+        vim.wo[winid].foldtext = vim.lsp.foldtext
       end
     end
 

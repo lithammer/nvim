@@ -129,12 +129,12 @@ do
         vim.treesitter.start(args.buf, lang)
 
         if vim.treesitter.query.get(lang, 'folds') then
-          vim.wo.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+          vim.wo.foldexpr = vim.treesitter.foldexpr
           vim.wo.foldmethod = 'expr'
         end
 
         if vim.treesitter.query.get(lang, 'indents') then
-          vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          vim.bo.indentexpr = treesitter.indentexpr
         end
       end
     end,
