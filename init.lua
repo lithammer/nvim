@@ -33,18 +33,17 @@ vim.o.breakindentopt = 'shift:2,sbr'
 vim.o.busy = 1
 vim.o.conceallevel = 2
 vim.o.cursorline = true
-vim.opt.diffopt:append({ 'inline:char', 'algorithm:histogram' })
+vim.opt.diffopt:append('inline:char,algorithm:histogram')
 vim.o.expandtab = true
 vim.o.exrc = true
-vim.opt.fillchars:append({ diff = '╱', fold = ' ' })
+vim.opt.fillchars:append('diff:╱,fold: ')
 -- vim.opt.formatoptions:append({ 'r', 'o', 'n', '1' })
-vim.opt.grepformat:prepend({ '%f:%l:%c:%m' })
 vim.o.grepprg = 'rg --vimgrep'
 vim.o.guifont = 'PragmataPro Mono Liga:h14'
 vim.o.ignorecase = true
 vim.o.inccommand = 'split'
 vim.o.list = true
-vim.opt.listchars:append({ tab = '│ ', trail = '·' })
+vim.opt.listchars:append('tab:│ ,trail:·')
 vim.o.number = true
 vim.o.pumblend = 10
 vim.o.scrolloff = 4
