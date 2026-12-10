@@ -34,7 +34,7 @@ local function setup_mappings(bufnr, client)
   ---@param rhs string|function
   ---@param opts? vim.keymap.set.Opts
   local function map(mode, lhs, rhs, opts)
-    vim.keymap.set(mode, lhs, rhs, vim.tbl_extend('keep', { buffer = bufnr }, opts or {}))
+    vim.keymap.set(mode, lhs, rhs, vim.tbl_extend('keep', { buf = bufnr }, opts or {}))
   end
 
   map('n', 'gD', vim.lsp.buf.declaration, { desc = 'Jump to declaration' })
@@ -73,13 +73,13 @@ local function enable_document_highlight(bufnr)
 
   vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
     callback = vim.lsp.buf.document_highlight,
-    buffer = bufnr,
+    buf = bufnr,
     group = group,
   })
 
   vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI', 'BufLeave' }, {
     callback = vim.lsp.buf.clear_references,
-    buffer = bufnr,
+    buf = bufnr,
     group = group,
   })
 end
@@ -89,7 +89,7 @@ end
 local function disable_document_highlight(client, bufnr)
   if client:supports_method('textDocument/documentHighlight') then
     local group = string.format('lsp_document_highlight:%d', bufnr)
-    vim.api.nvim_clear_autocmds({ group = group, buffer = bufnr })
+    vim.api.nvim_clear_autocmds({ group = group, buf = bufnr })
   end
 end
 
@@ -123,11 +123,11 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
       vim.keymap.set('n', '<leader>H', function()
         vim.cmd [[LspInlayHintToggle]]
-      end, { buffer = bufnr, desc = 'Toggle inlay hint' })
+      end, { buf = bufnr, desc = 'Toggle inlay hint' })
 
       vim.keymap.set('n', '<leader>h', function()
         vim.cmd [[LspInlayHintToggle!]]
-      end, { buffer = bufnr, desc = 'Toggle buffer inlay hint' })
+      end, { buf = bufnr, desc = 'Toggle buffer inlay hint' })
     end
 
     if client:supports_method('textDocument/codeLens') then
@@ -147,11 +147,11 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
       vim.keymap.set('n', '<leader>L', function()
         vim.cmd [[LspCodeLensToggle]]
-      end, { buffer = bufnr, desc = 'Toggle code lens' })
+      end, { buf = bufnr, desc = 'Toggle code lens' })
 
       vim.keymap.set('n', '<leader>l', function()
         vim.cmd [[LspCodeLensToggle!]]
-      end, { buffer = bufnr, desc = 'Toggle buffer code lens' })
+      end, { buf = bufnr, desc = 'Toggle buffer code lens' })
     end
 
     vim.lsp.on_type_formatting.enable(true, { client_id = client.id })

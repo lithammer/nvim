@@ -10,9 +10,9 @@ augroup restore_cursor_position
 augroup END
 
 " :h vim.hl
-augroup highlight_yank
+augroup highlight_op
   autocmd!
-  autocmd TextYankPost * silent! lua vim.hl.on_yank()
+  autocmd TextYankPost,TextPutPost * silent! lua vim.hl.hl_op()
 augroup END
 
 " Ensure relative paths in :buffers.
