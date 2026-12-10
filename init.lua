@@ -6,22 +6,26 @@ vim.g.loaded_perl_provider = 0
 vim.g.loaded_python3_provider = 0
 vim.g.loaded_ruby_provider = 0
 
--- Force OSC52 clipboard over SSH.
-if vim.env.SSH_TTY then
-  if vim.env.TERM_PROGRAM == 'rex' then
-    -- Rex can't answer OSC 52 reads; paste with the terminal (cmd-v) instead.
-    local osc52 = require('vim.ui.clipboard.osc52')
-    local function paste()
-      return {}
+if vim.env.SSH_TTY or vim.env.TERM_PROGRAM == 'rex' then
+  local osc52 = require('vim.ui.clipboard.osc52')
+  local copied = {} ---@type table<string, [string[], string]>
+  local function copy(reg)
+    local send = osc52.copy(reg)
+    return function(lines, regtype)
+      copied[reg] = { lines, regtype }
+      send(lines)
     end
-    vim.g.clipboard = {
-      name = 'OSC 52 (copy only)',
-      copy = { ['+'] = osc52.copy('+'), ['*'] = osc52.copy('*') },
-      paste = { ['+'] = paste, ['*'] = paste },
-    }
-  else
-    vim.g.clipboard = 'osc52'
   end
+  local function paste(reg)
+    return function()
+      return copied[reg] or {}
+    end
+  end
+  vim.g.clipboard = {
+    name = 'OSC 52 (copy only)',
+    copy = { ['+'] = copy('+'), ['*'] = copy('*') },
+    paste = { ['+'] = paste('+'), ['*'] = paste('*') },
+  }
 end
 
 vim.o.breakindent = true
