@@ -104,13 +104,6 @@ vim.cmd [[
   colorscheme jellybeans
 ]]
 
-vim.api.nvim_create_user_command('PackUpdate', function()
-  vim.pack.update()
-end, {})
-
-vim.g.netrw_altfile = 1
-vim.g.netrw_preview = 1
-
 vim.g.diffs = {
   integrations = {
     fugitive = true,
