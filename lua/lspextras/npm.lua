@@ -57,7 +57,7 @@ function M.find_package_json(bufnr, name)
 end
 
 ---@param cmd string[]
----@return fun(dispatchers: vim.lsp.rpc.Dispatchers, config: vim.lsp.ClientConfig): vim.lsp.rpc.PublicClient
+---@return fun(dispatchers: vim.lsp.rpc.Dispatchers, config: vim.lsp.ClientConfig): vim.lsp.rpc.Client
 function M.node_modules_cmd(cmd)
   return function(dispatchers, _config)
     local bufnr = vim.api.nvim_get_current_buf()
