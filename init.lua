@@ -45,6 +45,7 @@ vim.o.inccommand = 'split'
 vim.o.list = true
 vim.opt.listchars:append('tab:│ ,trail:·')
 vim.o.number = true
+vim.o.previewpopup = 'height:15,width:80'
 vim.o.pumblend = 10
 vim.o.scrolloff = 4
 vim.o.shiftwidth = 4
@@ -66,6 +67,7 @@ vim.o.foldenable = false
 vim.o.foldlevelstart = 99
 
 vim.cmd [[
+  packadd cfilter
   packadd nvim.undotree
 ]]
 
@@ -80,7 +82,6 @@ vim.pack.add({
   'https://github.com/nvim-treesitter/nvim-treesitter',
   'https://github.com/nvim-treesitter/nvim-treesitter-context',
   { src = 'https://github.com/nvim-treesitter/nvim-treesitter-textobjects', version = 'main' },
-  'https://github.com/romainl/vim-qf',
   { src = 'https://github.com/saghen/blink.cmp', version = vim.version.range('1') },
   'https://github.com/sphamba/smear-cursor.nvim',
   'https://github.com/stevearc/conform.nvim',

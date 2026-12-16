@@ -22,3 +22,9 @@ augroup buffer_relative_paths
 augroup END
 
 command W w
+
+augroup quickfix
+  autocmd!
+  autocmd QuickFixCmdPost [^l]* ++nested botright cwindow
+  autocmd QuickFixCmdPost l* ++nested botright lwindow
+augroup END
