@@ -28,6 +28,7 @@
         "MiniCmdline",
         "MiniCompletion",
         "MiniDeps",
+        "MiniExtra",
         "MiniNotify",
         "MiniPick"
     ]
