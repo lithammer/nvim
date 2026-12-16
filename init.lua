@@ -74,7 +74,6 @@ vim.cmd [[
 vim.pack.add({
   'https://github.com/barrettruth/diffs.nvim',
   'https://github.com/nvim-mini/mini.nvim',
-  'https://github.com/folke/trouble.nvim',
   'https://github.com/j-hui/fidget.nvim',
   'https://github.com/ludovicchabant/vim-gutentags',
   'https://github.com/mfussenegger/nvim-ansible',

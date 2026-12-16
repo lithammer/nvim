@@ -1,25 +1,5 @@
 local CodeActionKind = vim.lsp.protocol.CodeActionKind
 
----@param input string
-local function trouble(input)
-  local width = vim.o.columns
-  local is_small_window = width < 100
-  local preview = {
-    type = 'split',
-    relative = 'win',
-    position = is_small_window and 'top' or 'right',
-    size = is_small_window and 100 or 0.3,
-  }
-
-  local ret = require('trouble.command').parse(input)
-  ret.action = ret.action or 'open'
-  ret.opts.mode = ret.opts.mode or ret.mode
-  if not ret.opts.preview then
-    ret.opts.preview = preview
-  end
-  require('trouble')[ret.action](ret.opts)
-end
-
 ---@param kind lsp.CodeActionKind
 local function code_action_kind(kind)
   ---@diagnostic disable-next-line: missing-fields
@@ -27,8 +7,7 @@ local function code_action_kind(kind)
 end
 
 ---@param bufnr number The buffer number.
----@param client vim.lsp.Client
-local function setup_mappings(bufnr, client)
+local function setup_mappings(bufnr)
   ---@param mode string|string[]
   ---@param lhs string
   ---@param rhs string|function
@@ -39,23 +18,8 @@ local function setup_mappings(bufnr, client)
 
   map('n', 'gD', vim.lsp.buf.declaration, { desc = 'Jump to declaration' })
 
-  if client:supports_method('textDocument/implementation') then
-    map('n', 'gri', function()
-      trouble('lsp_implementations first focus=true auto_refresh=false')
-    end, { desc = 'List implementations' })
-  end
-
-  map('n', 'grr', function()
-    trouble('lsp_references first focus=true auto_refresh=false')
-  end, { desc = 'List references' })
-
-  map('n', '<leader>d', function()
-    trouble('diagnostics toggle filter.buf=0')
-  end, { desc = 'List buffer diagnostics' })
-
-  map('n', '<leader>D', function()
-    trouble('diagnostics toggle')
-  end, { desc = 'List workspace diagnostics' })
+  map('n', '<leader>d', vim.diagnostic.setloclist, { desc = 'List buffer diagnostics' })
+  map('n', '<leader>D', vim.diagnostic.setqflist, { desc = 'List workspace diagnostics' })
 
   map('n', '<leader>rs', function()
     code_action_kind(CodeActionKind.Source)
@@ -100,7 +64,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
     vim.bo[bufnr].tagfunc = require('lspextras.tagfunc')
 
-    setup_mappings(bufnr, client)
+    setup_mappings(bufnr)
 
     if client:supports_method('textDocument/documentHighlight') then
       enable_document_highlight(bufnr)

@@ -8,15 +8,6 @@ do
 end
 
 do
-  require('trouble').setup({
-    keys = {
-      j = 'next',
-      k = 'prev',
-    },
-  })
-end
-
-do
   local smear_cursor = require('smear_cursor')
   smear_cursor.setup({
     smear_to_cmd = false,
