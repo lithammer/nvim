@@ -33,7 +33,7 @@ vim.o.breakindentopt = 'shift:2,sbr'
 vim.o.busy = 1
 vim.o.conceallevel = 2
 vim.o.cursorline = true
-vim.opt.diffopt:append('inline:char,algorithm:histogram')
+vim.opt.diffopt:append('algorithm:histogram')
 vim.o.expandtab = true
 vim.o.exrc = true
 vim.opt.fillchars:append('diff:╱,fold: ')
